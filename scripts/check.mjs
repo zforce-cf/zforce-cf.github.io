@@ -1,0 +1,66 @@
+import { readFile } from "node:fs/promises";
+
+const files = {
+  html: await readFile(new URL("../index.html", import.meta.url), "utf8"),
+  css: await readFile(new URL("../styles.css", import.meta.url), "utf8"),
+  js: await readFile(new URL("../script.js", import.meta.url), "utf8"),
+  brandHtml: await readFile(new URL("../marca.html", import.meta.url), "utf8"),
+  brandCss: await readFile(new URL("../marca.css", import.meta.url), "utf8"),
+};
+
+const headerMarkup = files.html.match(/<header class="site-header"[\s\S]*?<\/header>/)?.[0] ?? "";
+
+const checks = [
+  ["document language", files.html.includes('lang="pt-BR"')],
+  ["single H1", (files.html.match(/<h1\b/g) || []).length === 1],
+  ["approved hero copy", ["hero-title__primary\">MAIS QUE TREINO.", "hero-title__accent\">PERTENCIMENTO.", "Cada pessoa tem seu ritmo, sua história e seu motivo"].every((copy) => files.html.includes(copy))],
+  ["required sections", ["inicio", "sobre", "equipe", "horarios", "convenios", "localizacao", "comece"].every((id) => files.html.includes(`id="${id}"`))],
+  ["accepted partners", ["Wellhub", "TotalPass"].every((partner) => files.html.includes(partner))],
+  ["official partner links", ["https://wellhub.com/pt-br/search/partners/zforce-crossfit-costa-e-silva-joinville/", "https://totalpass.com/br/academias/zforce-crossfit/"].every((url) => files.html.includes(url))],
+  ["file protocol compatible script", files.html.includes('<script defer src="./script.js"></script>')],
+  ["business address", files.js.includes("R. Marquês de Olinda, 555")],
+  ["business phone and WhatsApp", files.js.includes("5547992011668") && files.js.includes("(47) 99201-1668")],
+  ["official Instagram", files.js.includes("https://www.instagram.com/zforce_cf")],
+  ["official Maps link", files.js.includes("https://maps.app.goo.gl/T2kc2B1KucH5aNNv7")],
+  ["provided weekly schedules", ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"].every((day) => files.js.includes(`label: "${day}"`))],
+  ["functional class schedule", (files.js.match(/08:00 • 09:00 — FUNCIONAL/g) || []).length === 3],
+  ["complete schedule overview", ["SEGUNDA A SEXTA", "SÁBADO", "DOMINGO", "SEGUNDA, QUARTA E SEXTA"].every((label) => files.js.includes(label)) && !files.js.includes('role="tablist"')],
+  ["IntersectionObserver", files.js.includes("IntersectionObserver")],
+  ["reduced motion", files.css.includes("prefers-reduced-motion")],
+  ["minimum viewport", files.css.includes("min-width: 320px")],
+  ["text-only fixed navigation", headerMarkup.includes('class="header-nav"') && !headerMarkup.includes("<svg") && files.css.includes("position: fixed")],
+  ["compact text mobile navigation", files.css.includes(".nav-action:nth-child(n + 3)")],
+  ["institutional brand link stays discreet", !headerMarkup.includes("marca.html") && files.html.includes(">Marca institucional</a>")],
+  ["continuous wide-screen flow", files.css.includes("Mantém o mesmo fluxo editorial") && files.css.includes("overflow-y: auto") && files.css.includes(".page-shell {\n    display: block;\n    height: auto;\n    overflow: visible;")],
+  ["quick action icons", (files.html.match(/class="quick-actions__icon"/g) || []).length === 4 && !files.html.includes('class="quick-actions__icon" aria-hidden="true">01')],
+  ["final CTA links visible", ["Instagram", "WhatsApp", "Localização", "Marca institucional"].every((label) => files.html.includes(`>${label}</a>`)) && !files.css.includes(".footer-links a:not(")],
+  ["institutional final CTA", files.html.includes("cta-brand-logo") && files.html.includes('id="cta-title">PRONTO PARA<span>COMEÇAR?</span>') && files.css.includes(".cta-brand-logo")],
+  ["section numbers removed", !files.html.includes("section-index") && !files.css.includes(".section-index")],
+  ["no hamburger", !files.html.toLowerCase().includes("hamburger")],
+  ["official vector logo assets", files.html.includes("assets/brand/logo_h_equal_white.svg") && files.html.includes("assets/brand/symbol_white.svg") && !files.html.includes("assets/brand/logo_h_equal_white.png")],
+  ["brand presentation link", files.html.includes('href="./marca.html"')],
+  ["brand presentation structure", ["assinaturas", "cores", "tipografia", "applications-title"].every((id) => files.brandHtml.includes(`id="${id}"`))],
+  ["approved brand hero copy", files.brandHtml.includes("APRESENTAÇÃO<br /><span>INSTITUCIONAL</span>") && !files.brandHtml.includes("FORÇA QUE<br /><span>ORIENTA.</span>")],
+  ["approved brand application copy", files.brandHtml.includes("MAIS QUE TREINO.<br /><span>PERTENCIMENTO.</span>")],
+  ["all official vector brand assets", ["avatar_round.svg", "avatar_square.svg", "logo_h_equal_blue.svg", "logo_h_equal_graphite.svg", "logo_h_equal_white.svg", "logo_vertical_blue.svg", "symbol_blue.svg", "symbol_graphite.svg", "symbol_white.svg", "word_blue.svg", "word_graphite.svg", "word_white.svg"].every((asset) => files.brandHtml.includes(asset))],
+  ["brand downloads in SVG, PNG and JPG", (files.brandHtml.match(/class="asset-downloads"/g) || []).length === 12 && (files.brandHtml.match(/class="asset-download"/g) || []).length === 36 && ["svg", "png", "jpg"].every((extension) => (files.brandHtml.match(new RegExp(`href="\\./assets/brand/[^\"]+\\.${extension}" download`, "g")) || []).length === 12)],
+  ["updated brand accents", [files.css, files.brandCss].every((css) => css.includes("#d7e9fb") && css.includes("#6ca4da")) && files.brandHtml.includes("CMYK 14 7 0 2")],
+  ["single fixed site palette", !files.html.includes("data-color-theme-toggle") && !files.js.includes("URLSearchParams") && !files.css.includes("data-color-theme") && !files.brandCss.includes("data-color-theme") && !files.brandHtml.includes("marca.js")],
+  ["alternative palette values", ["#F7D2E3", "RGB 247 210 227", "CMYK 0 15 8 3", "#6B5A94", "RGB 107 90 148", "CMYK 28 39 0 42"].every((value) => files.brandHtml.includes(value))],
+  ["brand presentation responsive", files.brandCss.includes("@media (max-width: 520px)") && files.brandCss.includes("min-width: 320px")],
+  ["brand mobile hero scale", files.brandCss.includes("font-size: clamp(40px, 12.5vw, 58px)")],
+  ["brand section numbers removed", !files.brandHtml.includes('class="section-number"') && !files.brandCss.includes(".section-number")],
+  ["schedule times match partner text size", [".schedule-card__times time", ".schedule-special time"].every((selector) => {
+    const rule = files.css.slice(files.css.indexOf(selector), files.css.indexOf("}", files.css.indexOf(selector)));
+    return rule.includes("font-size: 15px");
+  })],
+];
+
+const failed = checks.filter(([, passed]) => !passed);
+checks.forEach(([name, passed]) => console.log(`${passed ? "PASS" : "FAIL"} ${name}`));
+
+if (failed.length) {
+  process.exitCode = 1;
+} else {
+  console.log(`\n${checks.length} checks passed.`);
+}
