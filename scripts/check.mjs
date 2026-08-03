@@ -9,11 +9,13 @@ const files = {
 };
 
 const headerMarkup = files.html.match(/<header class="site-header"[\s\S]*?<\/header>/)?.[0] ?? "";
+const fridaySchedule = files.js.match(/\{\s*label: "Sexta",[\s\S]*?\n\s*\},/)?.[0] ?? "";
 
 const checks = [
   ["document language", files.html.includes('lang="pt-BR"')],
   ["single H1", (files.html.match(/<h1\b/g) || []).length === 1],
   ["approved hero copy", ["hero-title__primary\">MAIS QUE TREINO.", "hero-title__accent\">PERTENCIMENTO.", "Cada pessoa tem seu ritmo, sua história e seu motivo"].every((copy) => files.html.includes(copy))],
+  ["provided hero photograph", files.html.includes('src="./assets/photos/zforce-community-hero.jpg"') && files.html.includes('alt="Comunidade ZFORCE reunida no box após o treino"') && !files.html.includes("Fotografia real do box pendente")],
   ["required sections", ["inicio", "sobre", "equipe", "horarios", "convenios", "localizacao", "comece"].every((id) => files.html.includes(`id="${id}"`))],
   ["accepted partners", ["Wellhub", "TotalPass"].every((partner) => files.html.includes(partner))],
   ["official partner links", ["https://wellhub.com/pt-br/search/partners/zforce-crossfit-costa-e-silva-joinville/", "https://totalpass.com/br/academias/zforce-crossfit/"].every((url) => files.html.includes(url))],
@@ -24,7 +26,10 @@ const checks = [
   ["official Maps link", files.js.includes("https://maps.app.goo.gl/T2kc2B1KucH5aNNv7")],
   ["provided weekly schedules", ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"].every((day) => files.js.includes(`label: "${day}"`))],
   ["functional class schedule", (files.js.match(/08:00 • 09:00 — FUNCIONAL/g) || []).length === 3],
-  ["complete schedule overview", ["SEGUNDA A SEXTA", "SÁBADO", "DOMINGO", "SEGUNDA, QUARTA E SEXTA"].every((label) => files.js.includes(label)) && !files.js.includes('role="tablist"')],
+  ["Friday last class starts at 19:30", fridaySchedule.includes("19:30 • 20:30") && !fridaySchedule.includes("20:30 • 21:30")],
+  ["weekly schedule matrix", ["schedule-table", "HORÁRIO"].every((token) => files.js.includes(token)) && ["schedule-pill--training", "schedule-pill--functional"].every((token) => files.css.includes(token)) && !files.js.includes("schedule-card")],
+  ["schedule uses only confirmed modalities", ["CROSS TRAINING", "FUNCIONAL"].every((label) => files.js.includes(label)) && !files.js.includes("AULÃO")],
+  ["mobile schedule keeps hours visible while scrolling", files.css.includes("position: sticky") && files.css.includes("overflow-x: auto") && files.css.includes("::-webkit-scrollbar")],
   ["IntersectionObserver", files.js.includes("IntersectionObserver")],
   ["reduced motion", files.css.includes("prefers-reduced-motion")],
   ["minimum viewport", files.css.includes("min-width: 320px")],
@@ -50,10 +55,7 @@ const checks = [
   ["brand presentation responsive", files.brandCss.includes("@media (max-width: 520px)") && files.brandCss.includes("min-width: 320px")],
   ["brand mobile hero scale", files.brandCss.includes("font-size: clamp(40px, 12.5vw, 58px)")],
   ["brand section numbers removed", !files.brandHtml.includes('class="section-number"') && !files.brandCss.includes(".section-number")],
-  ["schedule times match partner text size", [".schedule-card__times time", ".schedule-special time"].every((selector) => {
-    const rule = files.css.slice(files.css.indexOf(selector), files.css.indexOf("}", files.css.indexOf(selector)));
-    return rule.includes("font-size: 15px");
-  })],
+  ["schedule times match partner text size", files.css.slice(files.css.indexOf(".schedule-table tbody th"), files.css.indexOf("}", files.css.indexOf(".schedule-table tbody th"))).includes("font-size: 15px")],
 ];
 
 const failed = checks.filter(([, passed]) => !passed);

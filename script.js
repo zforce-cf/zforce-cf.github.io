@@ -80,7 +80,6 @@ const siteConfig = {
         "17:30 • 18:30",
         "18:30 • 19:30",
         "19:30 • 20:30",
-        "20:30 • 21:30",
       ],
     },
     {
@@ -202,50 +201,57 @@ function renderSchedules() {
     return;
   }
 
-  const weekdayTimes = [
-    "05:30",
-    "07:00",
-    "09:00",
-    "16:30",
-    "17:30",
-    "18:30",
-    "19:30",
-    "20:30",
-  ];
+  const scheduleTimes = ["05:30", "06:00", "07:00", "08:00", "09:00", "12:00", "16:30", "17:30", "18:30", "19:30", "20:30"];
+  const classAt = (schedule, time) => {
+    const classSlot = schedule.times.find((slot) => slot.startsWith(`${time} •`));
+
+    if (!classSlot) {
+      return "";
+    }
+
+    return classSlot.includes("FUNCIONAL") ? "FUNCIONAL" : "CROSS TRAINING";
+  };
 
   list.innerHTML = `
-    <div class="schedule-overview">
-      <article class="schedule-card schedule-card--weekdays">
-        <h3>SEGUNDA A SEXTA</h3>
-        <div class="schedule-card__times">
-          ${weekdayTimes.map((time) => `<time>${time}</time>`).join("")}
-        </div>
-      </article>
+    <div class="schedule-matrix">
+      <div class="schedule-legend" aria-label="Legenda das modalidades">
+        <span><i class="schedule-legend__swatch schedule-legend__swatch--training" aria-hidden="true"></i>CROSS TRAINING</span>
+        <span><i class="schedule-legend__swatch schedule-legend__swatch--functional" aria-hidden="true"></i>FUNCIONAL</span>
+      </div>
 
-      <article class="schedule-card schedule-card--saturday">
-        <h3>SÁBADO</h3>
-        <div class="schedule-card__times">
-          <time>06:00</time>
-          <time>08:00</time>
-          <time>09:00</time>
-        </div>
-      </article>
+      <div class="schedule-table-scroll" tabindex="0" aria-label="Horários semanais; deslize horizontalmente para ver todos os dias">
+        <table class="schedule-table">
+          <caption>Grade semanal de horários da ZFORCE</caption>
+          <thead>
+            <tr>
+              <th scope="col">HORÁRIO</th>
+              ${siteConfig.schedules.map((schedule) => `<th scope="col">${schedule.shortLabel.toUpperCase()}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${scheduleTimes
+              .map(
+                (time) => `
+                  <tr>
+                    <th scope="row"><time>${time}</time></th>
+                    ${siteConfig.schedules
+                      .map((schedule) => {
+                        const classType = classAt(schedule, time);
+                        const className = classType === "FUNCIONAL" ? "functional" : "training";
 
-      <article class="schedule-card schedule-card--sunday">
-        <h3>DOMINGO</h3>
-        <div class="schedule-card__times">
-          <time>08:00</time>
-          <time>09:00</time>
-        </div>
-      </article>
-
-      <article class="schedule-card schedule-card--special">
-        <h3>SEGUNDA, QUARTA E SEXTA</h3>
-        <div class="schedule-special">
-          <p><time>08:00</time><strong>FUNCIONAL</strong></p>
-          <p><time>12:00</time><strong>TREINO</strong></p>
-        </div>
-      </article>
+                        return classType
+                          ? `<td><span class="schedule-pill schedule-pill--${className}">${classType}</span></td>`
+                          : `<td aria-label="${schedule.label}, ${time}: sem aula"></td>`;
+                      })
+                      .join("")}
+                  </tr>
+                `,
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+      <p class="schedule-scroll-note">DESLIZE PARA VER TODOS OS DIAS</p>
     </div>
   `;
 }
