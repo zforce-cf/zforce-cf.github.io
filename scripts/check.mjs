@@ -16,6 +16,7 @@ const checks = [
   ["single H1", (files.html.match(/<h1\b/g) || []).length === 1],
   ["approved hero copy", ["hero-title__primary\">MAIS QUE TREINO.", "hero-title__accent\">PERTENCIMENTO.", "Cada pessoa tem seu ritmo, sua história e seu motivo"].every((copy) => files.html.includes(copy))],
   ["provided hero photograph", files.html.includes('src="./assets/photos/zforce-community-hero.jpg"') && files.html.includes('alt="Comunidade ZFORCE reunida no box após o treino"') && !files.html.includes("Fotografia real do box pendente")],
+  ["provided box photograph", files.html.includes('src="./assets/photos/zforce-box-exterior.png"') && files.html.includes('alt="Fachada da ZFORCE em Joinville"') && !files.html.includes("FOTO DO BOX") && !files.html.includes("Fotografia institucional pendente")],
   ["required sections", ["inicio", "sobre", "equipe", "horarios", "convenios", "localizacao", "comece"].every((id) => files.html.includes(`id="${id}"`))],
   ["accepted partners", ["Wellhub", "TotalPass"].every((partner) => files.html.includes(partner))],
   ["official partner links", ["https://wellhub.com/pt-br/search/partners/zforce-crossfit-costa-e-silva-joinville/", "https://totalpass.com/br/academias/zforce-crossfit/"].every((url) => files.html.includes(url))],
