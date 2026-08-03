@@ -24,6 +24,7 @@ const checks = [
   ["business phone and WhatsApp", files.js.includes("5547992011668") && files.js.includes("(47) 99201-1668")],
   ["official Instagram", files.js.includes("https://www.instagram.com/zforce_cf")],
   ["official Maps link", files.js.includes("https://maps.app.goo.gl/T2kc2B1KucH5aNNv7")],
+  ["official embedded map", files.html.includes('class="map-embed"') && files.html.includes("Zforce,+R.+Marqu%C3%AAs+de+Olinda,+555,+Joinville,+SC") && files.html.includes('loading="lazy"') && !files.html.includes("MAPA PENDENTE")],
   ["provided weekly schedules", ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"].every((day) => files.js.includes(`label: "${day}"`))],
   ["functional class schedule", (files.js.match(/08:00 • 09:00 — FUNCIONAL/g) || []).length === 3],
   ["Friday last class starts at 19:30", fridaySchedule.includes("19:30 • 20:30") && !fridaySchedule.includes("20:30 • 21:30")],
