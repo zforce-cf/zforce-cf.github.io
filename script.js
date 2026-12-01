@@ -93,16 +93,7 @@ const siteConfig = {
       times: ["08:00 • 09:00", "09:00 • 10:00"],
     },
   ],
-  coaches: [],
-  administrativeTeam: [],
 };
-
-const placeholderTeam = [
-  { name: "NOME PENDENTE", role: "Coach", kind: "coach" },
-  { name: "NOME PENDENTE", role: "Coach", kind: "coach" },
-  { name: "NOME PENDENTE", role: "Coach", kind: "coach" },
-  { name: "NOME PENDENTE", role: "Função pendente", kind: "administrative" },
-];
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -164,28 +155,6 @@ function buildExternalLinks() {
   document.querySelectorAll('[data-pending="whatsapp"]').forEach((note) => {
     note.hidden = Boolean(whatsappUrl);
   });
-}
-
-function renderTeam() {
-  const team = [...siteConfig.coaches, ...siteConfig.administrativeTeam];
-  const members = team.length ? team : placeholderTeam;
-  const list = document.querySelector("[data-team-list]");
-
-  list.innerHTML = members
-    .map(
-      (member) => `
-        <article class="team-card">
-          <div class="team-card__photo" role="img" aria-label="Foto de ${member.name} pendente">
-            FOTO PENDENTE
-          </div>
-          <div class="team-card__copy">
-            <strong>${member.name}</strong>
-            <span>${member.role}</span>
-          </div>
-        </article>
-      `,
-    )
-    .join("");
 }
 
 function renderSchedules() {
@@ -323,7 +292,6 @@ function initializeScrollSpy() {
 }
 
 buildExternalLinks();
-renderTeam();
 renderSchedules();
 renderAddress();
 initializeHeaderTransition();
