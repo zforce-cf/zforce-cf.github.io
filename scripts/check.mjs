@@ -21,7 +21,7 @@ const checks = [
   ["team placeholder section removed", !files.html.includes('id="equipe"') && !files.html.includes("FOTO PENDENTE") && !files.js.includes("renderTeam") && !files.css.includes(".team-card")],
   ["accepted partners", ["Wellhub", "TotalPass"].every((partner) => files.html.includes(partner))],
   ["official partner links", ["https://wellhub.com/pt-br/search/partners/zforce-crossfit-costa-e-silva-joinville/", "https://totalpass.com/br/academias/zforce-crossfit/"].every((url) => files.html.includes(url))],
-  ["file protocol compatible script", files.html.includes('<script defer src="./script.js"></script>')],
+  ["file protocol compatible script", /<script defer src="\.\/script\.js(?:\?v=[\w-]+)?"><\/script>/.test(files.html)],
   ["business address", files.js.includes("R. Marquês de Olinda, 555")],
   ["business phone and WhatsApp", files.js.includes("5547992011668") && files.js.includes("(47) 99201-1668")],
   ["official Instagram", files.js.includes("https://www.instagram.com/zforce_cf")],
