@@ -14,7 +14,9 @@ const siteConfig = {
         "05:30 • 06:30",
         "07:00 • 08:00",
         "08:00 • 09:00 — FUNCIONAL",
+        "08:00 — H",
         "09:00 • 10:00",
+        "10:00 — H",
         "12:00 • 13:00",
         "16:30 • 17:30",
         "17:30 • 18:30",
@@ -29,12 +31,16 @@ const siteConfig = {
       times: [
         "05:30 • 06:30",
         "07:00 • 08:00",
+        "08:00 — H",
         "09:00 • 10:00",
+        "10:00 — H",
+        "12:00 — H",
         "16:30 • 17:30",
         "17:30 • 18:30",
         "18:30 • 19:30",
         "19:30 • 20:30",
         "20:30 • 21:30",
+        "20:30 — H",
       ],
     },
     {
@@ -44,7 +50,9 @@ const siteConfig = {
         "05:30 • 06:30",
         "07:00 • 08:00",
         "08:00 • 09:00 — FUNCIONAL",
+        "08:00 — H",
         "09:00 • 10:00",
+        "10:00 — H",
         "12:00 • 13:00",
         "16:30 • 17:30",
         "17:30 • 18:30",
@@ -59,12 +67,16 @@ const siteConfig = {
       times: [
         "05:30 • 06:30",
         "07:00 • 08:00",
+        "08:00 — H",
         "09:00 • 10:00",
+        "10:00 — H",
+        "12:00 — H",
         "16:30 • 17:30",
         "17:30 • 18:30",
         "18:30 • 19:30",
         "19:30 • 20:30",
         "20:30 • 21:30",
+        "20:30 — H",
       ],
     },
     {
@@ -74,7 +86,9 @@ const siteConfig = {
         "05:30 • 06:30",
         "07:00 • 08:00",
         "08:00 • 09:00 — FUNCIONAL",
+        "08:00 — H",
         "09:00 • 10:00",
+        "10:00 — H",
         "12:00 • 13:00",
         "16:30 • 17:30",
         "17:30 • 18:30",
@@ -90,7 +104,7 @@ const siteConfig = {
     {
       label: "Domingo",
       shortLabel: "Dom",
-      times: ["08:00 • 09:00", "09:00 • 10:00"],
+      times: ["08:00 • 09:00", "08:00 — H", "09:00 • 10:00"],
     },
   ],
 };
@@ -170,22 +184,17 @@ function renderSchedules() {
     return;
   }
 
-  const scheduleTimes = ["05:30", "06:00", "07:00", "08:00", "09:00", "12:00", "16:30", "17:30", "18:30", "19:30", "20:30"];
-  const classAt = (schedule, time) => {
-    const classSlot = schedule.times.find((slot) => slot.startsWith(`${time} •`));
-
-    if (!classSlot) {
-      return "";
-    }
-
-    return classSlot.includes("FUNCIONAL") ? "FUNCIONAL" : "CROSS TRAINING";
-  };
+  const scheduleTimes = [...new Set(siteConfig.schedules.flatMap(({ times }) =>
+    times.map((slot) => slot.slice(0, 5))
+  ))].sort();
+  const modalities = { "CROSS TRAINING": "training", FUNCIONAL: "functional", H: "h" };
 
   list.innerHTML = `
     <div class="schedule-matrix">
       <div class="schedule-legend" aria-label="Legenda das modalidades">
-        <span><i class="schedule-legend__swatch schedule-legend__swatch--training" aria-hidden="true"></i>CROSS TRAINING</span>
-        <span><i class="schedule-legend__swatch schedule-legend__swatch--functional" aria-hidden="true"></i>FUNCIONAL</span>
+        ${Object.entries(modalities).map(([label, type]) =>
+          `<span><i class="schedule-legend__swatch schedule-legend__swatch--${type}" aria-hidden="true"></i>${label}</span>`
+        ).join("")}
       </div>
 
       <div class="schedule-table-scroll" tabindex="0" aria-label="Horários semanais; deslize horizontalmente para ver todos os dias">
@@ -205,11 +214,14 @@ function renderSchedules() {
                     <th scope="row"><time>${time}</time></th>
                     ${siteConfig.schedules
                       .map((schedule) => {
-                        const classType = classAt(schedule, time);
-                        const className = classType === "FUNCIONAL" ? "functional" : "training";
+                        const classes = schedule.times
+                          .filter((slot) => slot.startsWith(time))
+                          .map((slot) => slot.split(" — ")[1] ?? "CROSS TRAINING");
 
-                        return classType
-                          ? `<td><span class="schedule-pill schedule-pill--${className}">${classType}</span></td>`
+                        return classes.length
+                          ? `<td>${classes.map((label) =>
+                              `<span class="schedule-pill schedule-pill--${modalities[label]}">${label}</span>`
+                            ).join("")}</td>`
                           : `<td aria-label="${schedule.label}, ${time}: sem aula"></td>`;
                       })
                       .join("")}

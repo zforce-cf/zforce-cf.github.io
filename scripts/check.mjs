@@ -20,7 +20,7 @@ const checks = [
   ["required sections", ["inicio", "sobre", "horarios", "convenios", "localizacao", "comece"].every((id) => files.html.includes(`id="${id}"`))],
   ["team placeholder section removed", !files.html.includes('id="equipe"') && !files.html.includes("FOTO PENDENTE") && !files.js.includes("renderTeam") && !files.css.includes(".team-card")],
   ["accepted partners", ["Wellhub", "TotalPass"].every((partner) => files.html.includes(partner))],
-  ["official partner links", ["https://wellhub.com/pt-br/search/partners/zforce-crossfit-costa-e-silva-joinville/", "https://totalpass.com/br/academias/zforce-crossfit/"].every((url) => files.html.includes(url))],
+  ["official partner links", ["https://wellhub.com/pt-br/search/partners/zforce-crossfit-costa-e-silva-joinville/", "https://totalpass.com/br/academias/cf-zforce/"].every((url) => files.html.includes(url))],
   ["file protocol compatible script", /<script defer src="\.\/script\.js(?:\?v=[\w-]+)?"><\/script>/.test(files.html)],
   ["business address", files.js.includes("R. Marquês de Olinda, 555")],
   ["business phone and WhatsApp", files.js.includes("5547992011668") && files.js.includes("(47) 99201-1668")],
@@ -34,7 +34,11 @@ const checks = [
   ["schedule rows use one subtle uniform separation", files.css.includes("border-spacing: 0") && files.css.includes("border-bottom: 7px solid var(--blue-deep)") && files.css.includes(".schedule-table tbody tr:last-child > *")],
   ["schedule class blocks fill the cells", files.css.includes("width: min(100%, 176px)") && files.css.includes("min-height: 34px") && files.css.includes("border-radius: 4px")],
   ["schedule columns remain visually structured", files.css.includes("box-shadow: inset 1px 0 rgba(255, 255, 255, 0.08)")],
-  ["functional schedule accent", files.css.includes("--functional: #6b5a94") && files.css.includes("background: var(--functional)")],
+  ["functional schedule accent", files.css.includes("--functional: #A583CE") && files.css.includes("background: var(--functional)")],
+  ["H schedule and color", files.css.includes("--h: #6EDE7A") && [...files.js.matchAll(/times: \[([^\]]+)\]/g)].map(([, slots]) =>
+    [...slots.matchAll(/"(\d{2}:\d{2}) — H"/g)].map(([, time]) => time).join(",")
+  ).join("|") === "08:00,10:00|08:00,10:00,12:00,20:30|08:00,10:00|08:00,10:00,12:00,20:30|08:00,10:00||08:00"],
+  ["current TotalPass listing only", ![files.html, files.brandHtml, files.js].some(source => source.includes("totalpass.com/br/academias/zforce-crossfit/"))],
   ["schedule uses only confirmed modalities", ["CROSS TRAINING", "FUNCIONAL"].every((label) => files.js.includes(label)) && !files.js.includes("AULÃO")],
   ["mobile schedule keeps hours visible while scrolling", files.css.includes("position: sticky") && files.css.includes("overflow-x: auto") && files.css.includes("::-webkit-scrollbar")],
   ["IntersectionObserver", files.js.includes("IntersectionObserver")],

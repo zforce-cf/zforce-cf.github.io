@@ -12,6 +12,12 @@ A seção Equipe está temporariamente fora da página inicial.
 
 O site usa HTML, CSS e JavaScript puros, sem dependências de produção, e mantém compatibilidade com `file://` e GitHub Pages.
 
+## Grade semanal e convênios
+
+Em `siteConfig.schedules`, cada turma tem uma entrada. A grade agrupa as turmas pelo início e exibe todas as modalidades simultâneas. Cross Training mantém 47 turmas. H (#6EDE7A) tem 15 turmas e Funcional (#A583CE), três. Para H, registre apenas o início, como `08:00 — H`.
+
+O botão TotalPass aponta para a [ficha CF ZFORCE (TP3)](https://totalpass.com/br/academias/cf-zforce/).
+
 ## Executar localmente
 
 ```bash
